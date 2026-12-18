@@ -52,6 +52,7 @@ class DBCObj
         public double max;
         public SignalType type;
         public string comment; /* if you want the comment */
+        public string units;
         public double scale;
     }
 
@@ -125,8 +126,14 @@ class DBCObj
                     min = channel.Minimum,
                     max = channel.Maximum,
                     comment = channel.Comment,
-                    scale = channel.Factor
+                    scale = channel.Factor,
+                    units = channel.Unit
                 };
+                if (info.comment != null) {
+                    info.comment = info.comment.Replace("\n", "\t");
+                } else {
+                    info.comment = "";
+                }
                 channels.Add(name, info);
             }
         }

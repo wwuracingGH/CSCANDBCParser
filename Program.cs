@@ -2,7 +2,7 @@
     static void Main(string[] args) {
         DBCObj obj = DBCObj.fromFile("sigsremoved.dbc");
         
-        obj.getAllSignalInfo().ToList().ForEach(x => Console.WriteLine(x.Key + "\t" + x.Value));
+        obj.getAllSignalInfo().ToList().ForEach(x => Console.WriteLine(string.Format($"{x.Key,-35}{x.Value.units,-15}\t{x.Value.comment}")));
 
         obj = DBCObj.fromFile("test.dbc");
         List<DBCObj.DataContainer> data = obj.parseSignalsFromFramedata(0x101, 0xFF800000FFFFFF00);
@@ -21,10 +21,11 @@
         data4.ForEach(x => Console.WriteLine(x));
         Console.WriteLine();
 
-        obj = DBCObj.fromFile("test.dbc");
-        FileData.FromPath("can/logs/11-10-2026_2132.log", obj).Print();
-
-        JSONParser p = new JSONParser("ReprogrammingValues/repronodes.json5");
-        Console.WriteLine(p);
+        obj = DBCObj.fromFile("sigsremoved.dbc");
+        foreach (var f in Directory.GetFiles("/logs")) {
+            FileData fdat = FileData.FromPath(f, obj);
+            fdat.Print();
+            fdat.WriteToCSVFile("test.csv", 10);
+        }
     } 
 }

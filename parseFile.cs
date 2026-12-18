@@ -79,7 +79,12 @@ class FileData {
                     }
 
                     ulong data;
-                    data = BitConverter.ToUInt64(reader.ReadBytes(Math.Min((int)dlc, 8)));
+                    try {
+                        data = BitConverter.ToUInt64(reader.ReadBytes(Math.Min((int)dlc, 8)));
+                    } catch {
+                        Console.WriteLine(string.Format("DATA CORRUPTION! timestamp: {0:X}, bus: {1:X}, extid:{2:X}, dlc:{3:X}, id:{4:X}", timestamp, bus, extid, dlc, id));
+                        break; 
+                    }
 
                     ushort crc = reader.ReadUInt16();
                     bool crc_valid = true;
@@ -119,6 +124,8 @@ class FileData {
     public void Print() {
         foreach (var s in channeldata)
         {
+            if (s.Value.getLength() == 0) continue;
+
             Console.WriteLine(s.Key + ":");
             int v = 0;
             foreach (var ts in s.Value.getTimestamps())
@@ -131,9 +138,17 @@ class FileData {
     }
 
     public void WriteToCSVFile(string filepath, int hz) {
-        DataStream timestamp_base;
-        if (!channeldata.TryGetValue("Latitude", out timestamp_base)) {
+        DataStream timestamp_base = null;
+        if (channeldata.ContainsKey("Latitude"))
+        {
+            var lat = channeldata["Latitude"];
+            if (lat.getLength() != 0) 
+                timestamp_base = lat;
+        }
+        if (timestamp_base == null)
+        {
             var e = channeldata.GetEnumerator();
+            e.MoveNext();
             while(e.Current.Value.getLength() == 0)
             {
                 e.MoveNext();
@@ -148,14 +163,17 @@ class FileData {
             new_timestamps.Add(i);
         }
 
-        List<string> allchannelnames = new List<string>();
-        List<Array> allchannels = new List<Array>();
+        List<string> allchannelnames = ["time[s]"];
+        List<Array> allchannels = [new_timestamps.Select(x => (float)(x - start)/1000000).ToArray()];
         foreach (var d in channeldata) {
             string channelname = d.Key;
 
-            allchannelnames.Append(channelname);
-            allchannels.Append(d.Value.resampleraw(new_timestamps.ToArray()));
+            if (d.Value.getLength() == 0) 
+                continue;
+            allchannelnames.Add(string.Format("{0}[{1}]", channelname, d.Value.getInfo().units));
+            allchannels.Add(d.Value.resampleraw(new_timestamps.ToArray()));
         }
+
         using (StreamWriter wr = new StreamWriter(filepath, false)) {
             for (int i = 0; i < allchannelnames.Count; i++) {
                 wr.Write(allchannelnames[i]);
@@ -173,6 +191,7 @@ class FileData {
                         wr.Write(',');
                     }
                 } 
+                wr.WriteLine();
             }
         }
     }

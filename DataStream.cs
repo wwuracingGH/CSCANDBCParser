@@ -8,6 +8,7 @@ abstract class DataStream {
     protected List<ulong> timestamp;    
 
     public int getLength() => timestamp.Count;
+    public DBCObj.SignalInfo getInfo() => siginfo;
     public List<ulong> getTimestamps() => timestamp;
 
     protected DataStream(DBCObj.SignalInfo siginfo) {
