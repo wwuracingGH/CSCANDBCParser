@@ -80,8 +80,11 @@ class FileData {
 
                     ulong data;
                     try {
-                        data = BitConverter.ToUInt64(reader.ReadBytes(Math.Min((int)dlc, 8)));
-                    } catch {
+                        byte[] b = reader.ReadBytes(Math.Min((int)dlc, 8));
+                        Array.Resize(ref b, 8);
+                        data = BitConverter.ToUInt64(b);
+                    } catch(Exception e) {
+                        Console.WriteLine(e);
                         Console.WriteLine(string.Format("DATA CORRUPTION! timestamp: {0:X}, bus: {1:X}, extid:{2:X}, dlc:{3:X}, id:{4:X}", timestamp, bus, extid, dlc, id));
                         break; 
                     }

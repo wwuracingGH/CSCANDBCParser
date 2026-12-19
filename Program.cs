@@ -2,7 +2,7 @@
     static void Main(string[] args) {
         DBCObj obj = DBCObj.fromFile("sigsremoved.dbc");
         
-        obj.getAllSignalInfo().ToList().ForEach(x => Console.WriteLine(string.Format($"{x.Key,-35}{x.Value.units,-15}\t{x.Value.comment}")));
+        //obj.getAllSignalInfo().ToList().ForEach(x => Console.WriteLine(string.Format($"{x.Key,-35}{x.Value.units,-15}\t{x.Value.comment}")));
 
         obj = DBCObj.fromFile("test.dbc");
         List<DBCObj.DataContainer> data = obj.parseSignalsFromFramedata(0x101, 0xFF800000FFFFFF00);
@@ -22,10 +22,12 @@
         Console.WriteLine();
 
         obj = DBCObj.fromFile("sigsremoved.dbc");
+        int i = 0;
         foreach (var f in Directory.GetFiles("/logs")) {
             FileData fdat = FileData.FromPath(f, obj);
-            fdat.Print();
-            fdat.WriteToCSVFile("test.csv", 10);
+            //fdat.Print();
+            fdat.WriteToCSVFile(string.Format("test{0}.csv", i), 10);
+            i++;
         }
     } 
 }

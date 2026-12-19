@@ -145,15 +145,19 @@ class UnsignedStream: DataStream {
         if (siginfo.scale == 1)
         {
             ulong[] newdata = new ulong[newtimestamps.Length];
-            int high_timestamp_idx = 0;
+            int high_timestamp_idx = 0, low_timestamp_idx = 0;
             for (int i = 0; i < newtimestamps.Length; i++) {
-                while (timestamp[high_timestamp_idx] < newtimestamps[i]){
+                if (high_timestamp_idx == timestamp.Count) {
+                    newdata[i] = data[low_timestamp_idx];
+                    continue;
+                }
+                while (timestamp[high_timestamp_idx] < newtimestamps[i]) {
+                    high_timestamp_idx++;
                     if (high_timestamp_idx >= timestamp.Count) {
                         break;
                     }
-                    high_timestamp_idx++;
                 }
-                int low_timestamp_idx = Math.Max(0, high_timestamp_idx - 1);
+                low_timestamp_idx = Math.Max(0, high_timestamp_idx - 1);
                 newdata[i] = data[low_timestamp_idx];
             }
             return newdata;
